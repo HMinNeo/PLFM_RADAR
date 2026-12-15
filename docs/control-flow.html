@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Thuật toán điều khiển STM32 và FPGA · AERIS-10</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/control-flow.css">
+</head>
+<body>
+  <a class="control-skip" href="#main">Đến nội dung</a>
+  <header class="topbar">
+    <div class="container nav control-nav">
+      <a class="brand" href="index.html">Tài liệu AERIS-10</a>
+      <nav aria-label="Tài liệu AERIS-10">
+        <a href="diagram-explorer.html">Sơ đồ tương tác</a>
+        <a href="control-flow.html" aria-current="page">Thuật toán điều khiển</a>
+        <a href="signal-lab.html">Mô phỏng mạch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container control-page" id="main">
+    <header class="control-heading">
+      <h1>Thuật toán điều khiển STM32 và FPGA</h1>
+      <p>Luồng khởi tạo, điều phối thu/phát và phản hồi giữa STM32F746, FPGA XC7A50T và máy tính.</p>
+      <nav class="section-links" aria-label="Mục lục">
+        <a href="#stm32">STM32</a><a href="#fpga">FPGA</a><a href="#gpio">Tín hiệu GPIO</a><a href="#agc">Phản hồi AGC</a>
+      </nav>
+    </header>
+
+    <section class="control-card overview-card" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Luồng phối hợp</h2>
+      <div class="system-map">
+        <a href="#stm32" class="system-node stm32-node"><strong>STM32F746</strong><span>Cấp nguồn, cấu hình IC và giám sát</span></a>
+        <div class="system-connector"><span>GPIO</span><span class="connector-arrows" aria-hidden="true"></span><p>Nhịp điều khiển và phản hồi AGC</p></div>
+        <a href="#fpga" class="system-node fpga-node"><strong>FPGA XC7A50T</strong><span>Định thời TX/RX, xử lý mẫu ADC</span></a>
+        <div class="system-connector"><span>USB 2.0 qua FT2232H</span><span class="connector-arrows" aria-hidden="true"></span><p>Lệnh từ máy tính và dữ liệu trả về</p></div>
+        <a href="#usb-modes" class="system-node host-node"><strong>Máy tính / GUI</strong><span>Chọn chế độ thu và nhận kết quả</span></a>
+      </div>
+      <p class="overview-note">Các đường khác gồm SPI từ STM32 qua FPGA đến ADAR1000 và USB CDC riêng của STM32 để gửi trạng thái khởi động tới GUI.</p>
+    </section>
+
+    <div class="flow-columns">
+      <section class="control-card flow-card stm32-flow" id="stm32" aria-labelledby="stm32-heading">
+        <header class="flow-heading"><h2 id="stm32-heading">Điều khiển STM32</h2><p>Khởi tạo phần cứng và giám sát trong vòng lặp chính.</p></header>
+        <ol class="flow-chart">
+          <li class="flow-start"><span>Khởi động STM32</span></li>
+          <li class="flow-node"><h3>Khởi tạo ngoại vi và watchdog</h3><p>Thiết lập GPIO, SPI, I²C, bộ định thời và IWDG.</p></li>
+          <li class="flow-node"><h3>Cấu hình nguồn, xung nhịp và RF</h3><p>Cấu hình AD9523, cấp nguồn FPGA, khởi tạo LO ADF4382A và các khối ADAR1000/ADTR1107. Hiệu chuẩn PA khi cấu hình có PA ngoài.</p></li>
+          <li class="flow-node"><h3>Reset FPGA và cho phép bộ trộn</h3><p>Phát reset qua <a href="#dig4">DIG_4</a>. Sau khi nhả reset, gửi mức cho phép qua <a href="#dig3">DIG_3</a>.</p></li>
+          <li class="flow-node decision-node"><h3>Kiểm tra hệ thống ở đầu vòng lặp</h3><p>Đọc trạng thái khóa LO, nhiệt độ, dòng PA và các cờ lỗi. Trạng thái có cho phép tiếp tục?</p></li>
+          <li class="decision-branches">
+            <div class="branch branch-pass">
+              <span class="branch-label">Tiếp tục</span>
+              <h3>Chạy chuỗi chirp</h3>
+              <p>Cập nhật điều khiển pha qua SPI, chuyển TX/RX trên ADAR1000 và báo sự kiện chirp, góc nâng, góc phương vị cho FPGA.</p>
+              <p>Đọc phản hồi AGC nếu bật, làm mới IWDG rồi quay về bước kiểm tra hệ thống.</p>
+            </div>
+            <div class="branch branch-stop">
+              <span class="branch-label">Phát hiện lỗi</span>
+              <h3>Khôi phục hoặc dừng</h3>
+              <p>Firmware thử khôi phục lỗi nhẹ nếu có thể. Nếu kiểm tra vẫn không đạt, hạ DIG_3 và thực hiện trình tự tắt nguồn.</p>
+              <p>Lỗi nghiêm trọng chuyển thẳng tới <code>Emergency_Stop()</code> để ngắt cho phép bộ trộn, ngắt nguồn PA và chờ reset.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="control-card flow-card fpga-flow" id="fpga" aria-labelledby="fpga-heading">
+        <header class="flow-heading"><h2 id="fpga-heading">Điều khiển FPGA</h2><p>Máy trạng thái của bộ phát PLFM nhận sự kiện từ STM32.</p></header>
+        <ol class="flow-chart">
+          <li class="flow-start"><span>Reset → <code>IDLE</code></span></li>
+          <li class="flow-node decision-node">
+            <h3>Có sự kiện chirp và DIG_3 ở mức cho phép?</h3>
+            <p>FPGA đồng bộ GPIO qua các miền xung nhịp, rồi đổi cạnh đảo mức trên DIG_0 thành xung kích hoạt nội bộ.</p>
+            <span class="condition">Chưa → tiếp tục chờ ở <code>IDLE</code></span>
+          </li>
+          <li class="fpga-loop" data-transition="Khi đủ nhóm chirp dài">
+            <div class="paired-states">
+              <div class="state state-tx"><code>LONG_CHIRP</code><span>Phát mẫu chirp dài sang DAC</span></div>
+              <span class="state-arrow" aria-hidden="true">→</span>
+              <div class="state state-rx"><code>LONG_LISTEN</code><span>Mở cửa sổ thu sau chirp dài</span></div>
+            </div>
+            <p class="loop-note">↶ Lặp cặp phát–thu dài cho đến hết nhóm.</p>
+          </li>
+          <li class="flow-node guard-node"><h3><code>GUARD_TIME</code></h3><p>Chờ giữa hai nhóm chirp. Tín hiệu cho phép hai bộ trộn đều tắt trong pha chờ.</p></li>
+          <li class="fpga-loop" data-transition="Khi đủ nhóm chirp ngắn">
+            <div class="paired-states">
+              <div class="state state-tx"><code>SHORT_CHIRP</code><span>Phát mẫu chirp ngắn sang DAC</span></div>
+              <span class="state-arrow" aria-hidden="true">→</span>
+              <div class="state state-rx"><code>SHORT_LISTEN</code><span>Mở cửa sổ thu sau chirp ngắn</span></div>
+            </div>
+            <p class="loop-note">↶ Lặp cặp phát–thu ngắn cho đến hết nhóm.</p>
+          </li>
+          <li class="flow-start"><span><code>DONE</code> → về <code>IDLE</code></span></li>
+        </ol>
+        <p class="flow-note">Cả <code>tx_mixer_en</code> và <code>rx_mixer_en</code> đều bị vô hiệu khi DIG_3 hạ. FPGA chỉ cho phép một bộ trộn theo trạng thái hiện tại.</p>
+      </section>
+    </div>
+
+    <div class="control-secondary">
+      <section class="control-card" id="usb-modes" aria-labelledby="usb-heading">
+        <h2 id="usb-heading">Máy tính điều khiển chế độ nhánh thu</h2>
+        <p class="muted">FPGA nhận lệnh qua FT2232H. Thanh ghi <code>host_radar_mode</code> chọn cách khối <code>radar_mode_controller</code> tạo nhịp cho nhánh thu.</p>
+        <dl class="mode-list">
+          <div><dt><code>00</code></dt><dd>Nhận và chuyển tiếp sự kiện từ STM32.</dd></div>
+          <div><dt><code>01</code></dt><dd>Tự tạo nhịp nhánh thu. Đây là giá trị mặc định sau reset.</dd></div>
+          <div><dt><code>10</code></dt><dd>Tạo nhịp cho một chirp dài khi có lệnh kích từ máy tính.</dd></div>
+          <div><dt><code>11</code></dt><dd>Dành riêng. Máy trạng thái nhánh thu về trạng thái chờ.</dd></div>
+        </dl>
+        <p class="sub-note">Bộ phát PLFM ở lưu đồ phía trên vẫn nhận tín hiệu chirp từ STM32. Mốc khung TX được đồng bộ sang nhánh thu để xử lý dữ liệu.</p>
+        <p class="sub-note">Đường dữ liệu thu đi từ AD9484 qua DDC và bộ lọc phối hợp. FPGA gửi các khung kết quả được chọn về máy tính qua FT2232H.</p>
+      </section>
+
+      <section class="control-card" id="agc" aria-labelledby="agc-heading">
+        <h2 id="agc-heading">Vòng phản hồi AGC</h2>
+        <ol class="feedback-flow">
+          <li><strong>FPGA</strong><span>Phát hiện mẫu bị bão hòa trong chuỗi thu và xuất cờ <a href="#dig5">DIG_5</a>. <a href="#dig6">DIG_6</a> phản ánh lệnh bật AGC từ máy tính.</span></li>
+          <li><strong>STM32</strong><span>Xác nhận trạng thái bật qua hai lần đọc liên tiếp. Khi AGC bật, đọc cờ bão hòa để cập nhật hệ số khuếch đại.</span></li>
+          <li><strong>ADAR1000</strong><span>Nhận cấu hình VGA mới qua SPI. Tín hiệu IF thu tiếp theo quay lại ADC và FPGA để tiếp tục quan sát.</span></li>
+        </ol>
+      </section>
+    </div>
+
+    <section class="control-card gpio-card" id="gpio" aria-labelledby="gpio-heading">
+      <h2 id="gpio-heading">Tín hiệu giữa STM32 và FPGA</h2>
+      <div class="table-wrap" tabindex="0" aria-label="Bảng GPIO có thể cuộn ngang">
+        <table>
+          <thead><tr><th scope="col">Tín hiệu</th><th scope="col">Chân STM32</th><th scope="col">Chiều truyền</th><th scope="col">Ý nghĩa</th></tr></thead>
+          <tbody>
+            <tr id="dig0"><th scope="row"><code>DIG_0</code></th><td><code>PD8</code></td><td>STM32 → FPGA</td><td>Đảo mức để báo sự kiện chirp mới.</td></tr>
+            <tr id="dig1"><th scope="row"><code>DIG_1</code></th><td><code>PD9</code></td><td>STM32 → FPGA</td><td>Đảo mức khi đổi bước góc nâng.</td></tr>
+            <tr id="dig2"><th scope="row"><code>DIG_2</code></th><td><code>PD10</code></td><td>STM32 → FPGA</td><td>Đảo mức khi đổi bước góc phương vị.</td></tr>
+            <tr id="dig3"><th scope="row"><code>DIG_3</code></th><td><code>PD11</code></td><td>STM32 → FPGA</td><td>Cho phép bộ trộn hoạt động theo trạng thái TX/RX.</td></tr>
+            <tr id="dig4"><th scope="row"><code>DIG_4</code></th><td><code>PD12</code></td><td>STM32 → FPGA</td><td>Reset FPGA, tác động ở mức thấp.</td></tr>
+            <tr id="dig5"><th scope="row"><code>DIG_5</code></th><td><code>PD13</code></td><td>FPGA → STM32</td><td>Cờ bão hòa trong nhánh thu; mức cao khi bộ đếm bão hòa khác 0.</td></tr>
+            <tr id="dig6"><th scope="row"><code>DIG_6</code></th><td><code>PD14</code></td><td>FPGA → STM32</td><td>Phản ánh cờ bật AGC của FPGA.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="control-footer" aria-label="Mã nguồn tham chiếu">
+      <h2>Mã nguồn tham chiếu</h2>
+      <ul>
+        <li><a href="https://github.com/NawfalMotii79/PLFM_RADAR/blob/58fb4d5d6c4247c0a41ebe2b40e347c798af519e/9_Firmware/9_1_Microcontroller/9_1_3_C_Cpp_Code/main.cpp#L1366">Khởi tạo và vòng lặp STM32</a></li>
+        <li><a href="https://github.com/NawfalMotii79/PLFM_RADAR/blob/58fb4d5d6c4247c0a41ebe2b40e347c798af519e/9_Firmware/9_1_Microcontroller/9_1_3_C_Cpp_Code/main.cpp#L480">Chuỗi chirp do STM32 điều phối</a></li>
+        <li><a href="https://github.com/NawfalMotii79/PLFM_RADAR/blob/58fb4d5d6c4247c0a41ebe2b40e347c798af519e/9_Firmware/9_2_FPGA/plfm_chirp_controller.v#L175">Máy trạng thái phát PLFM</a></li>
+        <li><a href="https://github.com/NawfalMotii79/PLFM_RADAR/blob/58fb4d5d6c4247c0a41ebe2b40e347c798af519e/9_Firmware/9_2_FPGA/radar_mode_controller.v#L170">Chế độ nhánh thu FPGA</a></li>
+        <li><a href="https://github.com/NawfalMotii79/PLFM_RADAR/blob/58fb4d5d6c4247c0a41ebe2b40e347c798af519e/9_Firmware/9_2_FPGA/constraints/xc7a50t_ftg256.xdc#L211">Ánh xạ GPIO trên bo 50T</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>
