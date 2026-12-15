@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Sơ đồ tương tác · AERIS-10</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/diagram-explorer.css">
+  <script src="assets/diagram-explorer-data.js" defer></script>
+  <script src="assets/diagram-explorer.js" defer></script>
+</head>
+<body>
+  <a class="explorer-skip" href="#main">Đến nội dung</a>
+  <header class="topbar">
+    <div class="container nav explorer-nav">
+      <a class="brand" href="index.html">Tài liệu AERIS-10</a>
+      <nav aria-label="Tài liệu AERIS-10">
+        <a href="architecture.html">Kiến trúc</a>
+        <a href="diagram-explorer.html" aria-current="page">Sơ đồ tương tác</a>
+        <a href="signal-lab.html">Mô phỏng mạch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container explorer-page" id="main">
+    <header class="explorer-heading">
+      <div>
+        <h1>Sơ đồ tương tác</h1>
+        <p>Chọn một IC hoặc khối trên sơ đồ để xem chức năng, tín hiệu đi vào và tín hiệu đi ra.</p>
+      </div>
+      <a class="button ghost" href="signal-lab.html">Mở mô phỏng tín hiệu <span aria-hidden="true">→</span></a>
+    </header>
+
+    <div class="explorer-grid">
+      <section class="explorer-card drawing-card" aria-labelledby="drawing-title">
+        <header class="drawing-heading" id="drawing-heading">
+          <div><h2 id="drawing-title">Sơ đồ khối AERIS-10</h2><p>RADAR_V6</p></div>
+          <div class="zoom-controls" role="group" aria-label="Thu phóng sơ đồ">
+            <button type="button" id="zoom-out" aria-label="Thu nhỏ sơ đồ">−</button>
+            <button type="button" id="zoom-reset" aria-label="Đặt lại thu phóng">100%</button>
+            <button type="button" id="zoom-in" aria-label="Phóng to sơ đồ">+</button>
+          </div>
+        </header>
+        <div class="route-bar" id="route-bar" role="group" aria-label="Lọc theo đường tín hiệu"></div>
+        <div class="drawing-viewport" id="drawing-viewport" tabindex="0" aria-label="Sơ đồ có thể cuộn ngang và dọc">
+          <div class="drawing-stage" id="drawing-stage">
+            <img src="assets/img/RADAR_V6.jpg" width="1495" height="1041" alt="Sơ đồ RADAR_V6 có đường phát phía trên, đường thu ở giữa và mạch xung nhịp, LO ở dưới.">
+            <div class="drawing-overlay" id="drawing-overlay"></div>
+          </div>
+        </div>
+        <div class="route-sequence" id="route-sequence" aria-label="Thứ tự khối trên đường tín hiệu" hidden></div>
+        <footer class="drawing-footer">
+          <span><i aria-hidden="true"></i> Vùng chọn trên sơ đồ</span>
+          <span>Rê chuột để xem nhanh · Bấm để giữ chi tiết</span>
+        </footer>
+      </section>
+
+      <aside class="explorer-card part-panel" id="part-panel" aria-labelledby="part-panel-title">
+        <header class="part-panel-heading">
+          <h2 id="part-panel-title">Chi tiết khối</h2>
+          <label class="picker-label" for="part-picker">Chọn khối trên sơ đồ</label>
+          <select id="part-picker"></select>
+        </header>
+        <div class="part-panel-body">
+          <div class="part-heading">
+            <h3 id="part-name"></h3>
+            <p id="part-role"></p>
+          </div>
+          <p id="part-purpose"></p>
+          <div class="part-paths" id="part-paths"></div>
+          <p class="part-note" id="part-note" hidden></p>
+          <button class="return-button" type="button" id="return-to-diagram"><span aria-hidden="true">↑</span> Về sơ đồ</button>
+        </div>
+        <p class="sr-only" id="selection-status" role="status"></p>
+      </aside>
+    </div>
+
+    <footer class="explorer-footer">
+      <p>Trang chú giải theo bản vẽ RADAR_V6. Các khác biệt với bo sản xuất được ghi ngay tại khối liên quan.</p>
+      <a href="architecture.html">Về tài liệu kiến trúc <span aria-hidden="true">→</span></a>
+    </footer>
+    <noscript><p class="explorer-card">Hãy bật JavaScript để chọn khối và xem tín hiệu.</p></noscript>
+  </main>
+</body>
+</html>

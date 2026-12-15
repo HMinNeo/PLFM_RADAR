@@ -1,83 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AERIS-10 Engineering Docs</title>
+  <title>Tài liệu kỹ thuật AERIS-10</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="container nav">
-      <a class="brand" href="index.html">AERIS-10 Docs</a>
+      <a class="brand" href="index.html">Tài liệu AERIS-10</a>
       <nav>
-        <a href="architecture.html">Architecture</a>
-        <a href="implementation-log.html">Implementation Log</a>
-        <a href="bring-up.html">Bring-Up</a>
-        <a href="reports.html">Reports</a>
-        <a href="release-notes.html">Release Notes</a>
+        <a href="architecture.html">Kiến trúc</a>
+        <a href="diagram-explorer.html">Sơ đồ tương tác</a>
+        <a href="signal-lab.html" lang="vi">Mô phỏng mạch</a>
+        <a href="implementation-log.html">Nhật ký triển khai</a>
+        <a href="bring-up.html">Kiểm thử phần cứng</a>
+        <a href="reports.html">Báo cáo</a>
+        <a href="release-notes.html">Ghi chú phát hành</a>
       </nav>
     </div>
   </header>
 
   <main class="container page">
     <section class="hero">
-      <p class="eyebrow">Open-Source Phased Array Radar</p>
-      <h1>Engineering Documentation Site</h1>
-      <p>This site tracks architecture, validated implementation baselines, constraint cleanup progress, and pre-hardware bring-up readiness for AERIS-10.</p>
+      <p class="eyebrow">Radar mảng pha mã nguồn mở</p>
+      <h1>Tài liệu kỹ thuật</h1>
+      <p>Trang này ghi lại kiến trúc, các phiên bản triển khai đã xác thực, tiến độ rà soát ràng buộc và công tác chuẩn bị kiểm thử phần cứng AERIS-10.</p>
       <div class="cta-row">
-        <a class="button" href="implementation-log.html">View Change Timeline</a>
-        <a class="button ghost" href="bring-up.html">Open Readiness Package</a>
+        <a class="button" href="implementation-log.html">Xem các mốc thay đổi</a>
+        <a class="button ghost" href="bring-up.html">Mở tài liệu chuẩn bị kiểm thử</a>
       </div>
     </section>
 
     <section class="stats-grid">
       <article class="card stat notice">
-        <h2>Production Board USB</h2>
+        <h2>USB trên bo sản xuất</h2>
         <p class="metric">FT2232H (USB 2.0)</p>
-        <p class="muted">50T production board uses FT2232H. FT601 USB 3.0 is available on 200T premium dev board only.</p>
+        <p class="muted">Bo sản xuất 50T dùng FT2232H. FT601 USB 3.0 chỉ có trên bo phát triển cao cấp 200T.</p>
       </article>
       <article class="card stat">
-        <h2>Tracked Timing Baseline</h2>
+        <h2>Mốc timing đang theo dõi</h2>
         <p class="metric">WNS +0.058 ns</p>
-        <p class="muted">WHS +0.068, WPWS +0.684 after validated Build 16 XDC port</p>
+        <p class="muted">WHS +0.068, WPWS +0.684 sau khi chuyển bộ ràng buộc XDC đã xác thực của Build 16</p>
       </article>
       <article class="card stat">
-        <h2>Regression Status</h2>
+        <h2>Kết quả kiểm thử hồi quy</h2>
         <p class="metric">MCU 15 / 15, FPGA 18 / 18</p>
-        <p class="muted">Host firmware regression plus FPGA unit and integration suites passing</p>
+        <p class="muted">Đạt các bộ kiểm thử hồi quy firmware MCU trên máy tính, kiểm thử đơn vị FPGA và kiểm thử tích hợp FPGA</p>
       </article>
       <article class="card stat">
-        <h2>Methodology State</h2>
+        <h2>Trạng thái kiểm tra phương pháp thiết kế</h2>
         <p class="metric">XDCB-5 = 0</p>
-        <p class="muted">Single documented TIMING-18 residue on `ft601_txe` async observation</p>
+        <p class="muted">Còn một cảnh báo TIMING-18 đã ghi nhận khi quan sát bất đồng bộ tín hiệu `ft601_txe`</p>
       </article>
       <article class="card stat">
-        <h2>Current Phase</h2>
-        <p class="metric">Pre-Hardware Readiness</p>
-        <p class="muted">Board-arrival smoke test, artifact inventory, and open-risk tracking prepared</p>
+        <h2>Giai đoạn hiện tại</h2>
+        <p class="metric">Chuẩn bị trước khi có phần cứng</p>
+        <p class="muted">Đã chuẩn bị kiểm tra sơ bộ khi nhận bo, danh mục tệp kỹ thuật và danh sách rủi ro cần theo dõi</p>
       </article>
     </section>
 
     <section class="grid-2">
       <article class="card">
-        <h2>What changed recently</h2>
+        <h2>Thay đổi gần đây</h2>
         <ul>
-          <li>Ported the validated Build 16 production-target XDC cleanup into the tracked repository.</li>
-          <li>Preserved positive post-route timing while clearing XDCB-5 and reducing methodology residue to a single documented item.</li>
-          <li>Validated the tracked branch with MCU host regression and FPGA regression/integration suites.</li>
-          <li>Refreshed the bring-up documentation into a pre-arrival readiness package for the FPGA module and carrier board.</li>
-          <li>Kept upstream ADAR1000 bulk imports out of the baseline pending selective, justified reuse only.</li>
+          <li>Đã đưa bộ ràng buộc XDC cho cấu hình sản xuất của Build 16 vào kho mã sau khi xác thực.</li>
+          <li>Giữ độ dư timing dương sau định tuyến, xử lý XDCB-5 và giảm cảnh báo phương pháp thiết kế còn một mục đã ghi nhận.</li>
+          <li>Xác thực nhánh hiện tại bằng bộ kiểm thử hồi quy MCU trên máy tính và các bộ kiểm thử hồi quy, tích hợp FPGA.</li>
+          <li>Cập nhật tài liệu kiểm thử để chuẩn bị trước khi nhận mô-đun FPGA và bo mang.</li>
+          <li>Chỉ xem xét đưa vào bản chuẩn những thay đổi ADAR1000 từ nguồn gốc có lý do tái sử dụng rõ ràng.</li>
         </ul>
       </article>
       <article class="card">
-        <h2>Documentation Map</h2>
+        <h2>Danh mục tài liệu</h2>
         <ul>
-          <li><a href="architecture.html">System and FPGA Architecture</a></li>
-          <li><a href="implementation-log.html">Detailed Engineering Change Log</a></li>
-          <li><a href="bring-up.html">Pre-Arrival Bring-Up Plan, Artifact Checklist, and Open Risks</a></li>
-          <li><a href="reports.html">Published reports, simulations, and artifact context</a></li>
-          <li><a href="release-notes.html">Release Notes by Key Commit</a></li>
+          <li><a href="architecture.html">Kiến trúc hệ thống và FPGA</a></li>
+          <li><a href="implementation-log.html">Nhật ký thay đổi kỹ thuật chi tiết</a></li>
+          <li><a href="bring-up.html">Kế hoạch kiểm thử trước khi nhận bo, danh mục tệp và rủi ro còn mở</a></li>
+          <li><a href="reports.html">Báo cáo, mô phỏng và thông tin về các tệp kỹ thuật đã công bố</a></li>
+          <li><a href="release-notes.html">Ghi chú phát hành theo các commit chính</a></li>
         </ul>
       </article>
     </section>
@@ -85,7 +87,7 @@
 
   <footer class="footer">
     <div class="container">
-      <p>AERIS-10 documentation published via GitHub Pages from <code>/docs</code>.</p>
+      <p>Tài liệu AERIS-10 được xuất bản qua GitHub Pages từ thư mục <code>/docs</code>.</p>
     </div>
   </footer>
 </body>

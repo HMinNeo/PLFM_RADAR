@@ -1,55 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AERIS-10 Docs | Bring-Up</title>
+  <title>AERIS-10 | Kiểm thử phần cứng</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="container nav">
-      <a class="brand" href="index.html">AERIS-10 Docs</a>
+      <a class="brand" href="index.html">Tài liệu AERIS-10</a>
       <nav>
-        <a href="architecture.html">Architecture</a>
-        <a href="implementation-log.html">Implementation Log</a>
-        <a href="bring-up.html">Bring-Up</a>
-        <a href="reports.html">Reports</a>
-        <a href="release-notes.html">Release Notes</a>
+        <a href="architecture.html">Kiến trúc</a>
+        <a href="implementation-log.html">Nhật ký triển khai</a>
+        <a href="bring-up.html">Kiểm thử phần cứng</a>
+        <a href="reports.html">Báo cáo</a>
+        <a href="release-notes.html">Ghi chú phát hành</a>
       </nav>
     </div>
   </header>
 
   <main class="container page">
     <section class="hero">
-      <p class="eyebrow">Execution Checklist</p>
-      <h1>Hardware Bring-Up Plan</h1>
-      <p>Pre-arrival completeness gates, board-day smoke tests, and fault-localization rules for the first FPGA module and carrier-board sessions.</p>
+      <p class="eyebrow">Danh mục kiểm tra</p>
+      <h1>Kế hoạch kiểm thử phần cứng lần đầu</h1>
+      <p>Điều kiện chuẩn bị trước khi nhận bo, các bước kiểm tra sơ bộ và cách khoanh vùng lỗi khi lần đầu kiểm thử mô-đun FPGA và bo mang.</p>
       <div class="cta-row">
-        <a class="button" href="board-day-worksheet.html">Open Board-Day Worksheet</a>
-        <a class="button ghost" href="reports.html">Open Artifact Inventory</a>
+        <a class="button" href="board-day-worksheet.html">Mở phiếu kiểm tra lần đầu</a>
+        <a class="button ghost" href="reports.html">Mở danh mục tệp kỹ thuật</a>
       </div>
     </section>
 
     <section class="card" style="margin-top:0.8rem;">
-      <h2>Pre-arrival completeness gates</h2>
+      <h2>Điều kiện cần đạt trước khi nhận bo</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Gate</th>
-              <th>Objective</th>
-              <th>Pass Criteria</th>
-              <th>Evidence</th>
+              <th>Mốc</th>
+              <th>Mục tiêu</th>
+              <th>Tiêu chí đạt</th>
+              <th>Minh chứng</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>1</td><td>Freeze known-good firmware and bitstream baselines</td><td>Tracked commit, named artifact set, and repeatable programming flow are available</td><td>Git commit, bitstream path, reports, programming TCL; heartbeat image at <code>docs/artifacts/te0713-te0701-heartbeat-2026-03-21.bit</code>; FT601 integration dev image at <code>docs/artifacts/te0713-te0701-umft601x-dev-2026-03-21.bit</code> (WNS +0.059 ns, timing clean)</td></tr>
-            <tr><td>2</td><td>Preserve clean implementation constraints</td><td>Positive WNS/WHS/WPWS, XDCB-5 cleared, only documented methodology residue remains</td><td>Timing summary and methodology report</td></tr>
-            <tr><td>3</td><td>Keep regressions green before board arrival</td><td>MCU host tests and FPGA regression/integration suites pass on the tracked tree</td><td>15/15 MCU and 18/18 FPGA logs</td></tr>
-            <tr><td>4</td><td>Make first-power-on behavior observable</td><td>Clock, LO, beamformer, PA, and USB status can be identified from logs or status outputs</td><td>DIAG coverage, status fields, ILA/debug plan</td></tr>
-            <tr><td>5</td><td>Prepare board-arrival execution checklist</td><td>Power order, abort criteria, and host-side capture steps are written and reviewed</td><td>This page plus reports and scripts references</td></tr>
-            <tr><td>6</td><td>Document unresolved pre-hardware risks</td><td>Open issues are explicitly listed so Day-0 findings are interpreted correctly</td><td>Known-open-risks section below</td></tr>
+            <tr><td>1</td><td>Chốt phiên bản firmware và bitstream đã kiểm chứng</td><td>Có commit được theo dõi, bộ tệp đã định danh và quy trình nạp có thể lặp lại</td><td>Commit Git, đường dẫn bitstream, báo cáo và tập lệnh nạp TCL. Bản heartbeat tại <code>docs/artifacts/te0713-te0701-heartbeat-2026-03-21.bit</code>. Bản phát triển tích hợp FT601 tại <code>docs/artifacts/te0713-te0701-umft601x-dev-2026-03-21.bit</code> (WNS +0.059 ns, đạt yêu cầu timing)</td></tr>
+            <tr><td>2</td><td>Duy trì bộ ràng buộc triển khai đã kiểm chứng</td><td>WNS/WHS/WPWS dương, đã xử lý XDCB-5, cảnh báo còn lại đã được ghi nhận</td><td>Tổng hợp timing và báo cáo phương pháp thiết kế</td></tr>
+            <tr><td>3</td><td>Đạt kiểm thử hồi quy trước khi nhận bo</td><td>Kiểm thử MCU trên máy tính và các bộ kiểm thử hồi quy, tích hợp FPGA đều đạt trên cây mã đang theo dõi</td><td>Nhật ký 15/15 kiểm thử MCU và 18/18 kiểm thử FPGA</td></tr>
+            <tr><td>4</td><td>Quan sát được trạng thái khi cấp nguồn lần đầu</td><td>Xác định được trạng thái xung nhịp, LO, khối tạo búp sóng, PA và USB qua nhật ký hoặc ngõ ra trạng thái</td><td>Phạm vi bao phủ của DIAG, các trường trạng thái và kế hoạch gỡ lỗi với ILA</td></tr>
+            <tr><td>5</td><td>Chuẩn bị danh mục kiểm tra khi nhận bo</td><td>Đã ghi lại và rà soát trình tự cấp nguồn, tiêu chí dừng và các bước thu dữ liệu trên máy tính</td><td>Trang này cùng các liên kết báo cáo và tập lệnh</td></tr>
+            <tr><td>6</td><td>Ghi lại các rủi ro cần xác thực trên phần cứng</td><td>Liệt kê rõ các vấn đề còn mở để diễn giải đúng kết quả kiểm thử lần đầu</td><td>Mục rủi ro còn mở bên dưới</td></tr>
           </tbody>
         </table>
       </div>
@@ -57,50 +57,50 @@
 
     <section class="grid-2" style="margin-top:0.8rem;">
       <article class="card">
-        <h2>Board-arrival smoke test</h2>
+        <h2>Kiểm tra sơ bộ khi nhận bo</h2>
         <ol>
-          <li>Inspect carrier defaults, regulator enables, jumpers, and any board-level clock source selections before power is applied.</li>
-          <li>Power the carrier and module in the safest configuration with RF transmit paths disabled and document current draw immediately.</li>
-          <li>Run the FPGA programming flow, verify JTAG enumeration, and confirm DONE and INIT_COMPLETE from the hardware manager script.</li>
-          <li>Check deterministic reset release and heartbeat/status outputs before enabling any analog or RF-dependent function.</li>
-          <li>Bring up MCU firmware logging, confirm AD9523 status pins, LO initialization results, and beamformer communication readback.</li>
-          <li>Use the debug-capable FPGA image and probes to confirm raw ADC, DDC, matched-filter, and USB-path activity in that order.</li>
-          <li>Exercise the FT601 path with known framing expectations before any long-duration streaming test.</li>
-          <li>Only after all previous steps pass, begin PA bias, calibration, and higher-risk RF activation.</li>
+          <li>Kiểm tra cấu hình mặc định của bo mang, tín hiệu cho phép bộ ổn áp, jumper và lựa chọn nguồn xung nhịp trên bo trước khi cấp nguồn.</li>
+          <li>Cấp nguồn cho bo mang và mô-đun ở cấu hình an toàn nhất, tắt các đường phát RF và ghi lại dòng tiêu thụ ngay.</li>
+          <li>Thực hiện quy trình nạp FPGA, xác nhận JTAG nhận thiết bị và kiểm tra DONE cùng INIT_COMPLETE qua tập lệnh Hardware Manager.</li>
+          <li>Kiểm tra FPGA thoát reset ổn định và xác nhận các ngõ ra heartbeat, trạng thái trước khi bật bất kỳ khối tương tự hoặc RF nào.</li>
+          <li>Khởi động ghi nhật ký firmware MCU. Xác nhận chân trạng thái AD9523, kết quả khởi tạo LO và dữ liệu đọc lại từ khối tạo búp sóng.</li>
+          <li>Dùng bản nạp FPGA hỗ trợ gỡ lỗi và các đầu dò để xác nhận lần lượt hoạt động của ADC thô, DDC, bộ lọc phối hợp và đường USB.</li>
+          <li>Kiểm tra đường FT601 theo định dạng khung đã biết trước khi thử truyền kéo dài.</li>
+          <li>Bắt đầu phân cực, hiệu chuẩn PA và kích hoạt các khối RF có rủi ro cao hơn sau khi tất cả bước trước đó đạt.</li>
         </ol>
       </article>
       <article class="card">
-        <h2>Abort criteria</h2>
+        <h2>Tiêu chí dừng</h2>
         <ul>
-          <li>Stop immediately on unexpected rail current, regulator instability, or thermal rise beyond the planned idle envelope.</li>
-          <li>Do not continue past LO bring-up if the lock GPIOs or lock-status reads disagree repeatedly.</li>
-          <li>Stop RF activation if beamformer scratchpad/readback checks fail on any device.</li>
-          <li>Do not continue USB stress testing if framing, backpressure, or bus-direction behavior is inconsistent.</li>
-          <li>Revert to the heartbeat or debug image if reset sequencing or clock presence is ambiguous.</li>
-          <li>Keep the production-target constraints and pinout source untouched while bring-up-specific targets are being adjusted.</li>
+          <li>Dừng ngay nếu dòng trên đường nguồn bất thường, bộ ổn áp thiếu ổn định hoặc nhiệt độ tăng vượt phạm vi dự kiến ở chế độ chờ.</li>
+          <li>Dừng tại bước kiểm tra LO nếu GPIO báo khóa hoặc các lần đọc trạng thái khóa liên tục cho kết quả không khớp.</li>
+          <li>Dừng kích hoạt RF nếu kiểm tra ghi và đọc lại thanh ghi thử của khối tạo búp sóng thất bại trên bất kỳ IC nào.</li>
+          <li>Dừng kiểm thử tải USB nếu định dạng khung, cơ chế báo nghẽn hoặc chiều truyền bus thiếu nhất quán.</li>
+          <li>Quay về bản nạp heartbeat hoặc bản gỡ lỗi nếu chưa xác định được trình tự reset hoặc sự hiện diện của xung nhịp.</li>
+          <li>Trong khi điều chỉnh cấu hình dành riêng cho kiểm thử, dùng bộ ràng buộc và sơ đồ chân sản xuất làm bản tham chiếu cố định.</li>
         </ul>
       </article>
     </section>
 
     <section class="card" style="margin-top:0.8rem;">
-      <h2>First-power-on observability targets</h2>
+      <h2>Các trạng thái cần quan sát khi cấp nguồn lần đầu</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Subsystem</th>
-              <th>What must be visible</th>
-              <th>Expected evidence</th>
+              <th>Phân hệ</th>
+              <th>Nội dung cần quan sát</th>
+              <th>Minh chứng cần có</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>FPGA configuration</td><td>JTAG enumeration, DONE, INIT_COMPLETE, optional ILA probe presence</td><td>program_fpga.tcl summary and hardware-manager status</td></tr>
-            <tr><td>Clocking</td><td>AD9523 status pins and deterministic downstream reset release</td><td>DIAG clock messages and status GPIO snapshots</td></tr>
-            <tr><td>LO chain</td><td>ADF4382A init status, timed-sync path status, TX/RX lock state</td><td>USART3 DIAG log plus lock GPIO behavior</td></tr>
-            <tr><td>Beamformer control</td><td>Per-device communication sanity and basic temperature readback</td><td>ADAR1000 scratchpad/readback and temperature prints</td></tr>
-            <tr><td>PA biasing</td><td>DAC/ADC bring-up progression and IDQ calibration convergence bounds</td><td>Per-channel PA DIAG output with stop conditions</td></tr>
-            <tr><td>FPGA data path</td><td>ADC, DDC, matched-filter, and USB-path activity in sequence</td><td>ILA captures and system status outputs</td></tr>
-            <tr><td>USB/FT601 link</td><td>Stable framing, no obvious underrun/backpressure surprises, host decode sanity</td><td>Host capture script output and stable packet boundaries</td></tr>
+            <tr><td>Cấu hình FPGA</td><td>JTAG nhận thiết bị, DONE, INIT_COMPLETE và sự hiện diện của đầu dò ILA nếu có</td><td>Tổng hợp từ program_fpga.tcl và trạng thái trong Hardware Manager</td></tr>
+            <tr><td>Hệ thống xung nhịp</td><td>Chân trạng thái AD9523 và các khối phía sau thoát reset ổn định</td><td>Thông báo xung nhịp trong DIAG và bản ghi trạng thái GPIO</td></tr>
+            <tr><td>Chuỗi LO</td><td>Trạng thái khởi tạo ADF4382A, đường đồng bộ theo thời điểm và trạng thái khóa TX/RX</td><td>Nhật ký DIAG qua USART3 và hoạt động của GPIO báo khóa</td></tr>
+            <tr><td>Điều khiển khối tạo búp sóng</td><td>Giao tiếp với từng IC và khả năng đọc nhiệt độ cơ bản</td><td>Kết quả ghi và đọc lại thanh ghi thử của ADAR1000 và nhật ký nhiệt độ</td></tr>
+            <tr><td>Phân cực PA</td><td>Tiến trình khởi tạo DAC/ADC và giới hạn hội tụ khi hiệu chuẩn IDQ</td><td>Nhật ký DIAG của PA theo từng kênh, kèm điều kiện dừng</td></tr>
+            <tr><td>Đường dữ liệu FPGA</td><td>Hoạt động lần lượt của ADC, DDC, bộ lọc phối hợp và đường USB</td><td>Dữ liệu thu bằng ILA và ngõ ra trạng thái hệ thống</td></tr>
+            <tr><td>Kết nối USB/FT601</td><td>Định dạng khung ổn định, không thiếu dữ liệu hay nghẽn bất thường, máy tính giải mã đúng</td><td>Kết quả tập lệnh thu dữ liệu trên máy tính và ranh giới gói ổn định</td></tr>
           </tbody>
         </table>
       </div>
@@ -108,47 +108,47 @@
 
     <section class="grid-2" style="margin-top:0.8rem;">
       <article class="card">
-        <h2>Required artifacts before hardware arrives</h2>
+        <h2>Tệp cần chuẩn bị trước khi có phần cứng</h2>
         <ul>
-          <li>Named firmware baseline commit and build instructions for the MCU image.</li>
-          <li>Named FPGA baseline bitstream and matching `.ltx` probes file for debug sessions; current low-risk heartbeat artifact is <code>docs/artifacts/te0713-te0701-heartbeat-2026-03-21.bit</code>.</li>
-          <li>Current production-target XDC, timing summary, and methodology report.</li>
-          <li>Programming and debug TCL scripts for baseline and debug images.</li>
-          <li>Regression evidence for the tracked branch: MCU host suite and FPGA regression/integration suite.</li>
-          <li>Day-0 measurement sheet covering supply currents, temperatures, and observed status outputs.</li>
+          <li>Commit của phiên bản firmware chuẩn và hướng dẫn biên dịch bản nạp MCU.</li>
+          <li>Bitstream FPGA chuẩn đã định danh và tệp đầu dò `.ltx` tương ứng để gỡ lỗi. Bản heartbeat ít rủi ro hiện tại nằm tại <code>docs/artifacts/te0713-te0701-heartbeat-2026-03-21.bit</code>.</li>
+          <li>Tệp XDC cho cấu hình sản xuất, tổng hợp timing và báo cáo phương pháp thiết kế hiện tại.</li>
+          <li>Tập lệnh TCL để nạp và gỡ lỗi cho bản chuẩn và bản gỡ lỗi.</li>
+          <li>Minh chứng kiểm thử hồi quy cho nhánh đang theo dõi, gồm bộ kiểm thử MCU trên máy tính và bộ kiểm thử hồi quy, tích hợp FPGA.</li>
+          <li>Phiếu đo trong ngày kiểm thử đầu tiên, gồm dòng nguồn, nhiệt độ và các ngõ ra trạng thái đã quan sát.</li>
         </ul>
-        <p><a class="button ghost" href="reports.html">View concrete artifact inventory</a></p>
+        <p><a class="button ghost" href="reports.html">Xem danh mục tệp kỹ thuật</a></p>
       </article>
       <article class="card">
-        <h2>Host-side tools and workflows</h2>
+        <h2>Công cụ và quy trình trên máy tính</h2>
         <ul>
-          <li>JTAG programming workflow using the checked-in Vivado TCL scripts and the TE0713 heartbeat baseline built on 2026-03-21.</li>
-          <li>Serial capture on USART3 with timestamps preserved for bring-up logs.</li>
-          <li>FT601 or host-side USB capture/decoder workflow to validate framing and payload stability.</li>
-          <li>ILA capture workflow for raw ADC, DDC, matched-filter, and USB-domain checkpoints.</li>
-          <li>Repeatable checklist for baseline image, debug image, and rollback image selection.</li>
+          <li>Quy trình nạp JTAG bằng các tập lệnh Vivado TCL trong kho mã và bản heartbeat TE0713 được tạo ngày 2026-03-21.</li>
+          <li>Thu dữ liệu nối tiếp trên USART3 và giữ dấu thời gian trong nhật ký kiểm thử.</li>
+          <li>Thu và giải mã dữ liệu bằng FT601 hoặc USB trên máy tính để xác thực khung và độ ổn định của dữ liệu tải.</li>
+          <li>Thu bằng ILA tại các điểm kiểm tra ADC thô, DDC, bộ lọc phối hợp và miền USB.</li>
+          <li>Danh mục kiểm tra có thể lặp lại để chọn bản nạp chuẩn, bản gỡ lỗi và bản khôi phục.</li>
         </ul>
-        <p><a class="button ghost" href="board-day-worksheet.html">Open printable worksheet</a></p>
+        <p><a class="button ghost" href="board-day-worksheet.html">Mở phiếu kiểm tra để in</a></p>
       </article>
     </section>
 
     <section class="card" style="margin-top:0.8rem;">
-      <h2>Known open risks before board arrival</h2>
+      <h2>Rủi ro còn mở trước khi nhận bo</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Risk</th>
-              <th>Current state</th>
-              <th>Day-0 handling</th>
+              <th>Rủi ro</th>
+              <th>Trạng thái hiện tại</th>
+              <th>Cách xử lý trong lần kiểm thử đầu</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Residual FT601 methodology warning</td><td>Production-target XDC cleanup is validated, but one `ft601_txe` methodology residue remains documented.</td><td>Treat as a known observation item and verify real FT601 status behavior before attempting deeper constraint churn.</td></tr>
-            <tr><td>RF control-path realism</td><td>Firmware sequencing and diagnostics improved, but LO sync, phase behavior, and beamformer control still require physical validation.</td><td>Use readback-first bring-up and do not assume analog behavior from simulation or logs alone.</td></tr>
-            <tr><td>Prototype-grade top-level functional assumptions</td><td>The active FPGA baseline is regression-clean, but some radar-function behavior still needs real-board confirmation under actual I/O conditions.</td><td>Validate each data-path stage incrementally with ILA and host captures before full streaming claims.</td></tr>
-            <tr><td>PA calibration boundaries</td><td>IDQ calibration logic is much safer than before, but real-device convergence and margin limits are not yet board-proven.</td><td>Use conservative limits, observe every channel, and stop on abnormal current or non-convergent channels.</td></tr>
-            <tr><td>Board-specific integration unknowns</td><td>Carrier/module interaction, rails, clocks, and connector assumptions remain partially unproven until first assembly.</td><td>Begin with the tracked TE0713/TE0701 heartbeat image and configuration checks before enabling higher-energy subsystems.</td></tr>
+            <tr><td>Cảnh báo phương pháp thiết kế còn lại trên FT601</td><td>Đã xác thực bộ XDC đã chỉnh sửa cho cấu hình sản xuất. Còn một cảnh báo phương pháp thiết kế liên quan đến `ft601_txe` đã được ghi nhận.</td><td>Theo dõi mục đã biết này và xác nhận hoạt động thực tế của tín hiệu trạng thái FT601 trước khi tiếp tục sửa các ràng buộc.</td></tr>
+            <tr><td>Khả năng hoạt động thực tế của đường điều khiển RF</td><td>Trình tự firmware và chẩn đoán đã cải thiện. Đồng bộ LO, đáp ứng pha và điều khiển khối tạo búp sóng còn cần xác thực trên phần cứng.</td><td>Ưu tiên đọc lại trạng thái khi kiểm thử và dùng phép đo thực tế để xác nhận hoạt động của các khối tương tự.</td></tr>
+            <tr><td>Giả định chức năng cấp hệ thống ở giai đoạn nguyên mẫu</td><td>Bản FPGA hiện tại đạt kiểm thử hồi quy. Một số chức năng radar còn cần xác nhận trên bo với đầu vào và đầu ra thực tế.</td><td>Xác thực từng công đoạn trên đường dữ liệu bằng ILA và phép thu trên máy tính trước khi xác nhận khả năng truyền đầy đủ.</td></tr>
+            <tr><td>Giới hạn hiệu chuẩn PA</td><td>Logic hiệu chuẩn IDQ đã an toàn hơn. Khả năng hội tụ và biên giới hạn trên linh kiện thực còn cần kiểm chứng trên bo.</td><td>Dùng giới hạn thận trọng, theo dõi từng kênh và dừng khi dòng bất thường hoặc có kênh không hội tụ.</td></tr>
+            <tr><td>Các điểm chưa xác thực khi tích hợp bo</td><td>Tương tác giữa mô-đun và bo mang, nguồn, xung nhịp và các giả định về đầu nối còn cần kiểm chứng khi lắp ráp lần đầu.</td><td>Bắt đầu với bản heartbeat TE0713/TE0701 đang theo dõi và kiểm tra cấu hình trước khi bật các phân hệ tiêu thụ nhiều năng lượng hơn.</td></tr>
           </tbody>
         </table>
       </div>
@@ -156,7 +156,7 @@
   </main>
 
   <footer class="footer">
-    <div class="container"><p>This page is the operational source of truth for pre-arrival readiness and first-power-on execution.</p></div>
+    <div class="container"><p>Trang này là tài liệu tham chiếu chính để chuẩn bị trước khi nhận bo và thực hiện lần cấp nguồn đầu tiên.</p></div>
   </footer>
 </body>
 </html>

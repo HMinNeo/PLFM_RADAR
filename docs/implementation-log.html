@@ -1,135 +1,135 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AERIS-10 Docs | Implementation Log</title>
+  <title>AERIS-10 | Nhật ký triển khai</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="container nav">
-      <a class="brand" href="index.html">AERIS-10 Docs</a>
+      <a class="brand" href="index.html">Tài liệu AERIS-10</a>
       <nav>
-        <a href="architecture.html">Architecture</a>
-        <a href="implementation-log.html">Implementation Log</a>
-        <a href="bring-up.html">Bring-Up</a>
-        <a href="reports.html">Reports</a>
-        <a href="release-notes.html">Release Notes</a>
+        <a href="architecture.html">Kiến trúc</a>
+        <a href="implementation-log.html">Nhật ký triển khai</a>
+        <a href="bring-up.html">Kiểm thử phần cứng</a>
+        <a href="reports.html">Báo cáo</a>
+        <a href="release-notes.html">Ghi chú phát hành</a>
       </nav>
     </div>
   </header>
 
   <main class="container page">
     <section class="hero">
-      <p class="eyebrow">Engineering Journal</p>
-      <h1>Implementation Timeline and Improvements</h1>
-      <p>Consolidated record of key firmware, timing, debug and infrastructure changes.</p>
+      <p class="eyebrow">Nhật ký kỹ thuật</p>
+      <h1>Các mốc triển khai và cải tiến</h1>
+      <p>Tổng hợp những thay đổi chính về firmware, timing, gỡ lỗi và hạ tầng.</p>
     </section>
 
     <section class="card" style="margin-top:0.8rem;">
-      <h2>Recent milestone timeline</h2>
+      <h2>Các mốc gần đây</h2>
       <div class="timeline">
         <article>
-          <h3>Build 25 &mdash; MTI canceller + DC notch filter (ed629e7)</h3>
-          <p class="muted">MTI 2-pulse canceller (H(z) = 1 - z^{-1}) integrated between range bin decimator and Doppler processor for ground clutter removal. DC notch filter (post-Doppler, pre-CFAR) zeroes bins within &plusmn;host_dc_notch_width of bin 0. Two new host registers: host_mti_enable (0x26), host_dc_notch_width (0x27). Both default to off/pass-through for backward compatibility. Build 25: WNS +0.132 ns, WHS +0.058 ns. 9,252 LUTs, 12,488 FFs, 17 BRAM, 142 DSP, 0.753 W. 23/23 FPGA regression, 29/29 MTI standalone checks, 3/3 real-data co-sim exact match.</p>
+          <h3>Build 25 &mdash; Khối triệt MTI và bộ lọc khuyết DC (ed629e7)</h3>
+          <p class="muted">Tích hợp khối triệt MTI hai xung (H(z) = 1 - z^{-1}) giữa khối giảm số ô khoảng cách và bộ xử lý Doppler để loại nhiễu phản xạ mặt đất. Bộ lọc khuyết DC sau Doppler và trước CFAR đặt về 0 các ô nằm trong phạm vi &plusmn;host_dc_notch_width tính từ ô 0. Thêm hai thanh ghi do máy tính cấu hình, host_mti_enable (0x26) và host_dc_notch_width (0x27). Cả hai mặc định tắt và cho dữ liệu đi thẳng để tương thích ngược. Build 25 đạt WNS +0.132 ns, WHS +0.058 ns, dùng 9,252 LUT, 12,488 FF, 17 BRAM, 142 DSP và 0.753 W. Đạt 23/23 bộ kiểm thử FPGA, 29/29 phép kiểm tra MTI độc lập và khớp chính xác 3/3 bài đồng mô phỏng với dữ liệu thực.</p>
         </article>
         <article>
-          <h3>Build 24 tagged v0.1.5-cfar &mdash; CA-CFAR production baseline (075ae1e)</h3>
-          <p class="muted">CA-CFAR detector with CA/GO/SO modes integrated, replacing old threshold detector. Pipelined noise computation (Build 23 fix). WNS +0.179 ns, WHS +0.056 ns. 8,558 LUTs, 10,384 FFs, 17 BRAM, 142 DSP, 0.754 W. CFAR cost: +2,229 LUTs, +1,281 FFs, +1 BRAM, +3 DSP. Includes magnitude BRAM buffer, sliding-window algorithm, host-configurable guard/train/alpha/mode registers (opcodes 0x21-0x25).</p>
+          <h3>Build 24 gắn thẻ v0.1.5-cfar &mdash; Bản chuẩn sản xuất CA-CFAR (075ae1e)</h3>
+          <p class="muted">Tích hợp bộ phát hiện CA-CFAR với các chế độ CA/GO/SO, thay cho bộ phát hiện dựa trên ngưỡng cũ. Chia phép tính nhiễu thành các tầng pipeline để sửa lỗi Build 23. WNS +0.179 ns, WHS +0.056 ns. Dùng 8,558 LUT, 10,384 FF, 17 BRAM, 142 DSP và 0.754 W. CFAR bổ sung +2,229 LUT, +1,281 FF, +1 BRAM và +3 DSP. Gồm bộ đệm BRAM lưu biên độ, thuật toán cửa sổ trượt và các thanh ghi guard/train/alpha/mode có thể cấu hình từ máy tính (mã lệnh 0x21-0x25).</p>
         </article>
         <article>
-          <h3>Build 23 failed timing, root-caused and fixed (0745cc4)</h3>
-          <p class="muted">Build 23 had WNS -0.309 ns due to combinational path through CFAR noise_sum_comb &rarr; cross-multiply &rarr; alpha*noise DSP. Fixed by pipelining noise computation into ST_CFAR_THR + ST_CFAR_MUL stages, splitting the path across two clock cycles.</p>
+          <h3>Build 23 vi phạm timing, đã xác định nguyên nhân và sửa (0745cc4)</h3>
+          <p class="muted">Build 23 có WNS -0.309 ns do đường logic tổ hợp đi qua noise_sum_comb của CFAR &rarr; phép nhân chéo &rarr; DSP tính alpha*noise. Đã chia phép tính nhiễu thành các tầng ST_CFAR_THR và ST_CFAR_MUL để phân bổ đường xử lý qua hai chu kỳ xung nhịp.</p>
         </article>
         <article>
-          <h3>7 production fixes tagged v0.1.4-prod-fixes (e93bc33)</h3>
-          <p class="muted">Detection bug fixes (sticky flag + one-cycle-lag magnitude), rename cfar&rarr;threshold_detect, digital gain control (host-configurable power-of-2 shift), Doppler/chirps mismatch protection (clamp + error flag), decimator watchdog (timeout counter), bypass_mode dead code removal, range-mode register (0x20). Real-data co-simulation framework added. 22/22 FPGA regression.</p>
+          <h3>7 bản sửa cho cấu hình sản xuất, gắn thẻ v0.1.4-prod-fixes (e93bc33)</h3>
+          <p class="muted">Sửa lỗi phát hiện (cờ giữ trạng thái và biên độ trễ một chu kỳ), đổi tên cfar&rarr;threshold_detect, điều chỉnh hệ số khuếch đại số bằng phép dịch theo lũy thừa 2 từ máy tính, bảo vệ khi Doppler và số chirp không khớp (giới hạn giá trị và báo lỗi), thêm watchdog cho khối giảm mẫu bằng bộ đếm quá hạn, bỏ mã thừa bypass_mode và thêm thanh ghi chế độ khoảng cách (0x20). Bổ sung bộ khung đồng mô phỏng với dữ liệu thực. Đạt 22/22 bộ kiểm thử hồi quy FPGA.</p>
         </article>
         <article>
-          <h3>Real-data co-simulation framework (0b06436)</h3>
-          <p class="muted">Three real-data testbenches added: range FFT, Doppler, and full-chain. Compare RTL outputs against Python golden reference using recorded ADC captures. 5,137 total data checks, all exact bit-for-bit match. Tagged v0.1.4-pre-fixes as safety net before production fixes.</p>
+          <h3>Bộ khung đồng mô phỏng với dữ liệu thực (0b06436)</h3>
+          <p class="muted">Bổ sung ba testbench dùng dữ liệu thực cho FFT khoảng cách, Doppler và toàn chuỗi. So sánh đầu ra RTL với bản tham chiếu Python trên mẫu ADC đã ghi. Cả 5,137 phép đối chiếu đều khớp từng bit. Gắn thẻ v0.1.4-pre-fixes làm mốc khôi phục trước các bản sửa sản xuất.</p>
         </article>
         <article>
-          <h3>Build 21 tagged v0.1.4-build21 &mdash; pre-CFAR production baseline (2efab23)</h3>
-          <p class="muted">WNS +0.156 ns, WHS +0.064 ns, WPWS +0.361 ns. 6,192 LUTs (4.6%), 9,064 FFs (3.4%), 16 BRAM (4.4%), 139 DSP48E1 (18.8%), 0.732 W. Includes FFT 4-cycle butterfly (20% throughput), barrel-shift twiddle (-1 DSP), Gap 2 GUI Settings, E2E RTL fixes (mixer sequencing, USB data-pending, receiver toggle wiring), Vivado DRC multiple-driver fix for data_pending flags, and MMCM LOCKED XDC false_path correction (-from &rarr; -through). Build script crash at report_exceptions/check_timing (Vivado 2025.2 bug) fixed by wrapping in catch blocks; all 12 critical reports and bitstream generated successfully.</p>
+          <h3>Build 21 gắn thẻ v0.1.4-build21 &mdash; Bản chuẩn sản xuất trước CFAR (2efab23)</h3>
+          <p class="muted">WNS +0.156 ns, WHS +0.064 ns, WPWS +0.361 ns. Dùng 6,192 LUT (4.6%), 9,064 FF (3.4%), 16 BRAM (4.4%), 139 DSP48E1 (18.8%) và 0.732 W. Gồm phép bướm FFT 4 chu kỳ (tăng thông lượng 20%), dịch biến thiên cho hệ số twiddle (giảm 1 DSP), mục cài đặt GUI của hạng mục 2 và các bản sửa RTL qua kiểm thử E2E (trình tự bộ trộn, cờ chờ dữ liệu USB, nối tín hiệu đảo trạng thái của bộ thu). Sửa lỗi nhiều nguồn điều khiển cờ data_pending trong Vivado DRC và sửa ràng buộc XDC false_path cho MMCM LOCKED (-from &rarr; -through). Dùng khối catch để xử lý lỗi Vivado 2025.2 khi gọi report_exceptions/check_timing. Tạo thành công cả 12 báo cáo quan trọng và bitstream.</p>
         </article>
         <article>
-          <h3>E2E integration test + RTL fixes: mixer sequencing, USB data-pending, receiver wiring (0773001)</h3>
-          <p class="muted">New end-to-end testbench (tb_system_e2e.v) with 46 checks across 12 groups covering reset, TX, safety, RX, USB R/W, CDC, beam scanning, reset recovery, stream control, latency budgets, and watchdog. RTL fixes discovered via E2E: chirp controller TX/RX mixer enables now mutually exclusive by FSM state; USB write FSM gains doppler/cfar data_pending sticky flags with stream-control reset default changed to range-only (3'b001); receiver gets STM32 toggle signal inputs and dynamic frame detection. USB unit tests 21/22/56 updated for data_pending architecture. Regression script PASS/FAIL parsing hardened. 19/19 FPGA, 20/20 MCU.</p>
+          <h3>Kiểm thử tích hợp E2E và sửa RTL cho bộ trộn, USB và bộ thu (0773001)</h3>
+          <p class="muted">Testbench đầu cuối mới (tb_system_e2e.v) có 46 phép kiểm tra thuộc 12 nhóm, bao gồm reset, TX, an toàn, RX, đọc/ghi USB, CDC, quét búp sóng, khôi phục sau reset, điều khiển luồng, giới hạn độ trễ và watchdog. Các bản sửa RTL từ kiểm thử E2E gồm bật bộ trộn TX/RX loại trừ nhau theo trạng thái FSM, thêm cờ giữ data_pending cho Doppler/CFAR vào FSM ghi USB, đặt mặc định sau reset chỉ truyền dữ liệu khoảng cách (3'b001), nối tín hiệu đảo trạng thái STM32 vào bộ thu và phát hiện khung động. Cập nhật các kiểm thử đơn vị USB 21/22/56 theo kiến trúc data_pending và củng cố cách đọc PASS/FAIL trong tập lệnh kiểm thử hồi quy. Đạt 19/19 FPGA và 20/20 MCU.</p>
         </article>
         <article>
-          <h3>FFT engine optimizations: 4-cycle butterfly + barrel-shift twiddle (a3e1996)</h3>
-          <p class="muted">Merged SHIFT state into WRITE stage for a 5&rarr;4 cycle butterfly pipeline (20% throughput improvement). Replaced multiplier-based twiddle factor index computation with variable left-shift (barrel shift), freeing one DSP48 multiplier. Both changes verified via FFT testbench.</p>
+          <h3>Tối ưu FFT với phép bướm 4 chu kỳ và dịch biến thiên hệ số twiddle (a3e1996)</h3>
+          <p class="muted">Gộp trạng thái SHIFT vào WRITE để rút pipeline phép bướm từ 5 xuống 4 chu kỳ, tăng thông lượng 20%. Dùng dịch trái biến thiên (barrel shift) để tính chỉ số hệ số twiddle, giải phóng một bộ nhân DSP48. Đã xác thực cả hai thay đổi bằng testbench FFT.</p>
         </article>
         <article>
-          <h3>Gap 2: GUI Settings &mdash; runtime chirp timing, stream control, status readback (7cdfa48)</h3>
-          <p class="muted">Radar chirp timing parameters (long/short chirp, listen, guard cycles, chirps-per-elevation) are now runtime-configurable via 6 new USB opcodes (0x10-0x15). Stream control (opcode 0x04) gates the USB write FSM per-stream. CFAR threshold (opcode 0x03) is wired to actual comparison logic (was hardcoded). Status readback (opcode 0xFF) returns a 7-word packet with all current settings. CDC handled via per-bit 2-stage synchronizers (stream control) and toggle CDC (status request). 4 new testbench groups added. 18/18 FPGA, 20/20 MCU.</p>
+          <h3>Hạng mục 2 &mdash; Cài đặt thời gian chirp, luồng dữ liệu và đọc lại trạng thái trong GUI (7cdfa48)</h3>
+          <p class="muted">Có thể cấu hình thời gian chirp radar ngay khi chạy, gồm chirp dài/ngắn, chu kỳ lắng nghe, chu kỳ bảo vệ và số chirp cho mỗi góc nâng, qua 6 mã lệnh USB mới (0x10-0x15). Điều khiển luồng (0x04) cho phép FSM ghi USB hoạt động theo từng luồng. Ngưỡng CFAR (0x03) được nối vào logic so sánh thực tế và có thể cấu hình. Lệnh đọc trạng thái (0xFF) trả về gói 7 từ chứa toàn bộ cài đặt hiện tại. CDC dùng bộ đồng bộ 2 tầng theo từng bit cho điều khiển luồng và CDC đảo trạng thái cho yêu cầu đọc. Bổ sung 4 nhóm testbench. Đạt 18/18 FPGA, 20/20 MCU.</p>
         </article>
         <article>
-          <h3>Gap 4: USB Read Path wired with toggle CDC (e5d1b3c)</h3>
-          <p class="muted">FT601 read FSM cmd_* outputs connected through toggle CDC to clk_100m command decode registers in radar_system_top.v. Host can now set radar mode, trigger chirps, set CFAR threshold, and control data streaming via USB. 3 new testbench groups (55 total checks). 18/18 FPGA regression.</p>
+          <h3>Hạng mục 4 &mdash; Kết nối đường đọc USB qua CDC đảo trạng thái (e5d1b3c)</h3>
+          <p class="muted">Nối ngõ ra cmd_* của FSM đọc FT601 qua CDC đảo trạng thái đến các thanh ghi giải mã lệnh miền clk_100m trong radar_system_top.v. Máy tính có thể đặt chế độ radar, kích hoạt chirp, đặt ngưỡng CFAR và điều khiển truyền dữ liệu qua USB. Bổ sung 3 nhóm testbench với 55 phép kiểm tra. Đạt 18/18 bộ kiểm thử hồi quy FPGA.</p>
         </article>
         <article>
-          <h3>Build 20 tagged v0.1.3-build20 &mdash; new production baseline (c6103b3)</h3>
-          <p class="muted">WNS improved 7x to +0.426 ns (from +0.062 ns in Build 18). Includes 400 MHz MMCM jitter cleaner, CIC comb DSP48E1 CREG pipeline, and XDC clock-name fix. All timing constraints met. 6,092 LUTs (4.5%), 9,024 FFs (3.4%), 16 BRAM (4.4%), 140 DSP48E1 (18.9%), 0.730 W.</p>
+          <h3>Build 20 gắn thẻ v0.1.3-build20 &mdash; Bản chuẩn sản xuất mới (c6103b3)</h3>
+          <p class="muted">WNS tăng 7 lần, từ +0.062 ns ở Build 18 lên +0.426 ns. Gồm MMCM 400 MHz giảm jitter, pipeline CREG của DSP48E1 trong tầng comb của CIC và bản sửa tên xung nhịp trong XDC. Đạt mọi ràng buộc timing. Dùng 6,092 LUT (4.5%), 9,024 FF (3.4%), 16 BRAM (4.4%), 140 DSP48E1 (18.9%) và 0.730 W.</p>
         </article>
         <article>
-          <h3>Build 19 timing failure root-caused and fixed</h3>
-          <p class="muted">Build 19 had WNS -0.011 ns due to conflicting XDC create_generated_clock preventing false-path application on CDC paths. Fixed by removing the conflicting constraint and using Vivado auto-generated clk_mmcm_out0.</p>
+          <h3>Đã xác định nguyên nhân và sửa lỗi timing của Build 19</h3>
+          <p class="muted">Build 19 có WNS -0.011 ns vì lệnh XDC create_generated_clock xung đột khiến thiết lập false path không áp dụng được cho các đường CDC. Đã bỏ ràng buộc xung đột và dùng clk_mmcm_out0 do Vivado tự tạo.</p>
         </article>
         <article>
-          <h3>Gap 3: Safety Architecture closed (f3bbf77)</h3>
-          <p class="muted">Added IWDG watchdog configuration, Emergency_Stop PA rail cutoff, temperature max guard, periodic IDQ re-read, and emergency state ordering. 5 new MCU tests, 20/20 MCU regression pass.</p>
+          <h3>Hạng mục 3 &mdash; Hoàn thành kiến trúc an toàn (f3bbf77)</h3>
+          <p class="muted">Thêm cấu hình watchdog IWDG, ngắt nguồn PA bằng Emergency_Stop, giới hạn nhiệt độ tối đa, đọc lại IDQ định kỳ và sắp xếp trình tự trạng thái khẩn cấp. Bổ sung 5 kiểm thử MCU, đạt 20/20 bài hồi quy MCU.</p>
         </article>
         <article>
-          <h3>Gap 5: BRAM async reset fixed (c87dce0)</h3>
-          <p class="muted">Chirp memory loader BRAM async reset converted to synchronous reset pattern per Xilinx UG901 guidelines. Prevents BRAM inference failures on production target.</p>
+          <h3>Hạng mục 5 &mdash; Sửa reset bất đồng bộ của BRAM (c87dce0)</h3>
+          <p class="muted">Đổi reset bất đồng bộ của bộ nạp bộ nhớ chirp BRAM thành reset đồng bộ theo hướng dẫn Xilinx UG901 để tránh lỗi suy luận BRAM trên cấu hình sản xuất.</p>
         </article>
         <article>
-          <h3>Build 18 tagged v0.1.2-build18 &mdash; prior production baseline</h3>
-          <p class="muted">WNS +0.062 ns, WHS +0.059 ns. 6,088 LUTs, 8,946 FFs, 16 BRAM, 140 DSP48E1, 0.631 W. All timing met.</p>
+          <h3>Build 18 gắn thẻ v0.1.2-build18 &mdash; Bản chuẩn sản xuất trước đó</h3>
+          <p class="muted">WNS +0.062 ns, WHS +0.059 ns. Dùng 6,088 LUT, 8,946 FF, 16 BRAM, 140 DSP48E1 và 0.631 W. Đạt mọi ràng buộc timing.</p>
         </article>
         <article>
-          <h3>Firmware bug sweep closed with regression coverage</h3>
-          <p class="muted">All 17 audited MCU firmware bugs were fixed, regression-tested, and pushed, including LO init ordering, SPI chip-select handling, PA calibration logic, TIM3 PWM bring-up, and stale diagnostic mismatches. 20/20 MCU tests pass.</p>
+          <h3>Hoàn tất rà soát lỗi firmware và kiểm thử hồi quy</h3>
+          <p class="muted">Đã sửa, kiểm thử hồi quy và đẩy lên kho mã cả 17 lỗi firmware MCU được rà soát, gồm trình tự khởi tạo LO, xử lý chọn chip SPI, logic hiệu chuẩn PA, khởi tạo TIM3 PWM và lỗi do dữ liệu chẩn đoán cũ. Đạt 20/20 kiểm thử MCU.</p>
         </article>
         <article>
-          <h3>FPGA timing/resource cleanup phase completed</h3>
-          <p class="muted">Chirp BRAM migration, Doppler DSP48 pipelining, CIC pipeline staging, matched-filter regression repair, and full FPGA regression brought the active baseline to 18/18 passing tests.</p>
+          <h3>Hoàn tất rà soát timing và tài nguyên FPGA</h3>
+          <p class="muted">Chuyển dữ liệu chirp sang BRAM, chia tầng DSP48 dùng cho Doppler và pipeline CIC, sửa hồi quy của bộ lọc phối hợp và chạy toàn bộ kiểm thử FPGA. Bản chuẩn đạt 18/18 bộ kiểm thử.</p>
         </article>
       </div>
     </section>
 
     <section class="grid-2" style="margin-top:0.8rem;">
       <article class="card">
-        <h2>Codebase quality and verification upgrades</h2>
+        <h2>Cải tiến chất lượng mã và kiểm chứng</h2>
         <ul>
-          <li>FPGA regression: 23/23 passing suites covering matched filter, Doppler, CIC, CDC, USB (with read path), FFT, NCO, FIR, range decimator, mode controller, system-top integration, system E2E, CFAR standalone, and MTI standalone.</li>
-          <li>MCU regression: 20/20 passing tests (15 bug-fix + 5 Gap-3 safety tests).</li>
-          <li>Architectural gaps 1&ndash;7 all closed. Gap 1 (CFAR) integrated as CA-CFAR detector (Build 24). MTI canceller + DC notch filter added (Build 25). Gaps 2&ndash;7 closed prior to Build 21.</li>
-          <li>USB host-to-FPGA command path fully wired: read FSM, toggle CDC, command decode for mode/trigger/CFAR/stream control. GUI settings (chirp timing, stream gating, status readback) fully operational.</li>
-          <li>Safety architecture: IWDG watchdog, emergency stop PA cutoff, temperature guard, IDQ re-read, state ordering.</li>
+          <li>Kiểm thử hồi quy FPGA đạt 23/23 bộ, bao gồm bộ lọc phối hợp, Doppler, CIC, CDC, USB (kể cả đường đọc), FFT, NCO, FIR, giảm số ô khoảng cách, điều khiển chế độ, tích hợp cấp hệ thống, E2E toàn hệ thống, CFAR độc lập và MTI độc lập.</li>
+          <li>Kiểm thử hồi quy MCU đạt 20/20 bài, gồm 15 bài xác nhận bản sửa lỗi và 5 bài an toàn của hạng mục 3.</li>
+          <li>Đã hoàn thành cả 7 hạng mục kiến trúc (1&ndash;7). Hạng mục 1 tích hợp bộ phát hiện CA-CFAR trong Build 24. Build 25 bổ sung khối triệt MTI và bộ lọc khuyết DC. Các hạng mục 2&ndash;7 hoàn thành trước Build 21.</li>
+          <li>Đã nối đầy đủ đường lệnh USB từ máy tính tới FPGA, gồm FSM đọc, CDC đảo trạng thái và giải mã lệnh chế độ, kích hoạt, ngưỡng CFAR và điều khiển luồng. Các cài đặt GUI về thời gian chirp, bật/tắt luồng và đọc lại trạng thái đều hoạt động.</li>
+          <li>Kiến trúc an toàn gồm watchdog IWDG, ngắt nguồn PA khẩn cấp, giới hạn nhiệt độ, đọc lại IDQ và trình tự trạng thái.</li>
         </ul>
       </article>
       <article class="card">
-        <h2>Build history and timing improvements</h2>
+        <h2>Lịch sử các bản build và cải tiến timing</h2>
         <ul>
-          <li><strong>Build 25 (v0.1.6-mti)</strong>: Current production baseline. WNS +0.132 ns, WHS +0.058 ns. MTI canceller + DC notch filter. 9,252 LUTs, 12,488 FFs, 142 DSP48E1. 0.753 W.</li>
-          <li><strong>Build 24 (v0.1.5-cfar)</strong>: Prior production baseline. WNS +0.179 ns, WHS +0.056 ns. CA-CFAR detector (CA/GO/SO). 8,558 LUTs, 142 DSP48E1. 0.754 W.</li>
-          <li><strong>Build 21 (v0.1.4-build21)</strong>: Pre-CFAR baseline. WNS +0.156 ns, WHS +0.064 ns. FFT 4-cycle butterfly + barrel-shift twiddle. 139 DSP48E1 (-1). 0.732 W.</li>
-          <li><strong>Build 20 (v0.1.3-build20)</strong>: Prior production baseline. WNS +0.426 ns, WHS +0.058 ns. 400 MHz MMCM + CIC CREG pipeline. 0.730 W.</li>
-          <li><strong>Build 19</strong>: Failed (WNS -0.011 ns). Root cause: conflicting XDC generated clock prevented false-path application.</li>
-          <li><strong>Build 18 (v0.1.2-build18)</strong>: Prior baseline. WNS +0.062 ns, WHS +0.059 ns. 0.631 W.</li>
-          <li><strong>Build 17 (v0.1.1-build17)</strong>: FIR DSP48 pipelining + matched filter BRAM migration.</li>
-          <li>Remote Vivado build infrastructure on Ubuntu 24.04 with Vivado 2025.2, targeting XC7A200T-2FBG484I.</li>
+          <li><strong>Build 25 (v0.1.6-mti)</strong> là bản chuẩn sản xuất hiện tại. WNS +0.132 ns, WHS +0.058 ns. Gồm khối triệt MTI và bộ lọc khuyết DC. Dùng 9,252 LUT, 12,488 FF, 142 DSP48E1 và 0.753 W.</li>
+          <li><strong>Build 24 (v0.1.5-cfar)</strong> là bản chuẩn sản xuất trước đó. WNS +0.179 ns, WHS +0.056 ns. Gồm bộ phát hiện CA-CFAR (CA/GO/SO). Dùng 8,558 LUT, 142 DSP48E1 và 0.754 W.</li>
+          <li><strong>Build 21 (v0.1.4-build21)</strong> là bản chuẩn trước CFAR. WNS +0.156 ns, WHS +0.064 ns. Gồm phép bướm FFT 4 chu kỳ và dịch biến thiên hệ số twiddle. Dùng 139 DSP48E1 (giảm 1) và 0.732 W.</li>
+          <li><strong>Build 20 (v0.1.3-build20)</strong> là bản chuẩn sản xuất trước đó. WNS +0.426 ns, WHS +0.058 ns. Gồm MMCM 400 MHz và pipeline CREG của CIC, tiêu thụ 0.730 W.</li>
+          <li><strong>Build 19</strong> không đạt (WNS -0.011 ns). Ràng buộc xung nhịp tạo sinh trong XDC bị xung đột nên không áp dụng được false path.</li>
+          <li><strong>Build 18 (v0.1.2-build18)</strong> là bản chuẩn trước đó. WNS +0.062 ns, WHS +0.059 ns, tiêu thụ 0.631 W.</li>
+          <li><strong>Build 17 (v0.1.1-build17)</strong> bổ sung pipeline DSP48 của FIR và chuyển bộ nhớ của bộ lọc phối hợp sang BRAM.</li>
+          <li>Hạ tầng biên dịch từ xa chạy Vivado 2025.2 trên Ubuntu 24.04, nhắm đến XC7A200T-2FBG484I.</li>
         </ul>
       </article>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container"><p>Update this page at each major commit or bring-up gate.</p></div>
+    <div class="container"><p>Cập nhật trang này sau mỗi commit quan trọng hoặc mốc kiểm thử phần cứng.</p></div>
   </footer>
 </body>
 </html>

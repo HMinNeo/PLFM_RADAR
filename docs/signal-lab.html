@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5fa">
+  <title>Mô phỏng mạch · AERIS-10</title>
+  <link rel="stylesheet" href="assets/signal-lab.css">
+  <script src="assets/signal-lab-model.js" defer></script>
+  <script src="assets/signal-lab.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung</a>
+  <aside class="sidebar" aria-label="Điều hướng phòng mô phỏng">
+    <a class="brand" href="index.html" aria-label="AERIS-10, trang tài liệu">
+      <span class="brand-icon" aria-hidden="true"><span></span></span>
+      <span><strong>AERIS-10</strong><small>Mô phỏng mạch</small></span>
+    </a>
+
+    <nav class="side-group" aria-label="Luồng tín hiệu">
+      <p class="rail-label">Luồng tín hiệu</p>
+      <button type="button" class="flow-choice" data-flow="rx" aria-pressed="true"><span class="nav-icon" aria-hidden="true">↘</span> Đường thu <span class="nav-code">RX</span></button>
+      <button type="button" class="flow-choice" data-flow="tx" aria-pressed="false"><span class="nav-icon" aria-hidden="true">↗</span> Đường phát <span class="nav-code">TX</span></button>
+      <button type="button" class="flow-choice" data-flow="control" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⌘</span> Điều khiển</button>
+      <button type="button" class="flow-choice" data-flow="monitor" aria-pressed="false"><span class="nav-icon" aria-hidden="true">≋</span> Giám sát</button>
+    </nav>
+
+    <nav class="side-group resources" aria-label="Tham khảo">
+      <p class="rail-label">Tài liệu</p>
+      <a href="architecture.html"><span class="nav-icon" aria-hidden="true">▤</span> Kiến trúc hệ thống <span class="external" aria-hidden="true">↗</span></a>
+      <a href="https://github.com/NawfalMotii79/PLFM_RADAR/tree/main/4_Schematics%20and%20Boards%20Layout/4_7_Production%20Files"><span class="nav-icon" aria-hidden="true">≡</span> Danh mục linh kiện <span class="external" aria-hidden="true">↗</span></a>
+    </nav>
+
+    <div class="board-label"><span class="board-dot" aria-hidden="true"></span><span><strong>Bo mạch 50T</strong><small>XC7A50T · USB 2.0</small></span></div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topline">
+      <div class="breadcrumb"><a href="index.html">Tài liệu</a><span aria-hidden="true">/</span><span>Mô phỏng mạch</span></div>
+      <span class="offline-label"><span aria-hidden="true"></span> Mô phỏng trong trình duyệt</span>
+    </header>
+
+    <div class="page-content">
+      <header class="page-header">
+        <div>
+          <h1>Luồng tín hiệu</h1>
+          <p>Theo dõi dữ liệu vào, ra và vai trò của từng IC trên mạch AERIS-10.</p>
+        </div>
+        <div class="run-actions">
+          <button type="button" class="button button-light" id="reset" title="Đặt lại tiến độ mô phỏng"><span aria-hidden="true">↺</span> Đặt lại</button>
+          <button type="button" class="button button-primary" id="run"><span class="play-icon" aria-hidden="true"></span><span id="run-label">Chạy mô phỏng</span></button>
+        </div>
+      </header>
+
+      <section class="diagram" aria-labelledby="flow-title">
+        <header class="diagram-header">
+          <div class="diagram-heading">
+            <span class="flow-tag" id="flow-tag">RX</span>
+            <div><h2 id="flow-title">Đường thu</h2><p id="flow-description"></p></div>
+          </div>
+          <span id="stage-count" class="stage-count"></span>
+        </header>
+        <div class="diagram-scroll" tabindex="0" aria-label="Sơ đồ có thể cuộn ngang">
+          <div class="diagram-grid" id="diagram-grid">
+            <div class="diagram-endpoint"><span>ĐẦU VÀO</span><strong id="flow-input"></strong></div>
+            <div class="diagram-nodes" id="nodes"></div>
+            <div class="diagram-endpoint diagram-endpoint-output"><span>ĐẦU RA</span><strong id="flow-output"></strong></div>
+          </div>
+        </div>
+        <footer class="diagram-footer">
+          <div class="legend"><span><i class="legend-rf"></i> Tương tự</span><span><i class="legend-digital"></i> Dữ liệu số</span><span><i class="legend-control"></i> Điều khiển / xung nhịp</span></div>
+          <span class="diagram-hint"><span aria-hidden="true">↳</span> Chọn một IC để xem và chỉnh sửa</span>
+          <span class="diagram-mobile-hint" id="diagram-mobile-hint"><span aria-hidden="true">↔</span> Cuộn để xem thêm IC</span>
+        </footer>
+      </section>
+
+      <div class="workbench">
+        <section class="panel inspector" aria-labelledby="inspector-heading">
+          <header class="panel-header"><h2 id="inspector-heading"><span class="panel-icon" aria-hidden="true">▣</span> Chi tiết linh kiện</h2></header>
+          <div class="part-heading">
+            <div class="part-icon" aria-hidden="true"><span class="chip-icon"></span></div>
+            <div><h3 id="part-name"></h3><p id="part-role"></p></div>
+            <div class="reference-field"><label for="part-reference">Mã IC</label><select id="part-reference"></select></div>
+          </div>
+
+          <div class="button-tabs" aria-label="Chế độ xem linh kiện">
+            <button type="button" id="overview-tab" aria-pressed="true" aria-controls="overview">Tổng quan</button>
+            <button type="button" id="notes-tab" aria-pressed="false" aria-controls="editor">Chỉnh sửa / ghi chú <span id="note-indicator" hidden></span></button>
+          </div>
+
+          <div id="overview" class="tab-content">
+            <h4>Chức năng trong mạch</h4>
+            <p id="part-description" class="part-description"></p>
+            <dl class="io-pair">
+              <div><dt>Đầu vào</dt><dd id="part-input"></dd></div>
+              <div><dt>Đầu ra</dt><dd id="part-output"></dd></div>
+            </dl>
+            <div class="control-line"><strong>Điều khiển</strong><span id="part-control"></span></div>
+          </div>
+
+          <form id="editor" class="tab-content editor" hidden>
+            <label for="description-field">Chức năng trong mạch</label>
+            <textarea id="description-field" rows="3" maxlength="2000"></textarea>
+            <label for="notes-field">Ghi chú của bạn</label>
+            <textarea id="notes-field" rows="3" maxlength="4000" placeholder="Ghi lại cách dùng, chân tín hiệu hoặc kết quả đo…"></textarea>
+            <div class="save-row"><button class="button button-primary" type="submit">Lưu thay đổi</button><span role="status" id="save-status">Lưu trên trình duyệt này</span></div>
+          </form>
+        </section>
+
+        <section class="panel simulation" aria-labelledby="simulation-heading">
+          <header class="panel-header">
+            <h2 id="simulation-heading"><span class="panel-icon" aria-hidden="true">⌁</span> Mô phỏng tín hiệu vào/ra</h2>
+            <span class="sim-status" id="sim-status" role="status">Sẵn sàng</span>
+          </header>
+          <div class="simulation-body">
+            <div class="sim-fields">
+              <div class="input-field"><label id="variant-label" for="variant">Tín hiệu vào</label><select id="variant"></select></div>
+              <div class="input-field level-field"><label id="level-label" for="level">Biên độ</label><div class="range-wrap"><input type="range" id="level"><output id="level-value" for="level"></output></div></div>
+              <div class="input-field toggle-field"><span id="enable-label"></span><label class="switch" for="enable"><input id="enable" type="checkbox" checked aria-labelledby="enable-label"><span aria-hidden="true"></span></label></div>
+            </div>
+            <div class="scope">
+              <div class="scope-header"><strong id="scope-title"></strong><span id="scope-key"></span></div>
+              <canvas id="scope-trace" height="100" role="img" aria-label="Dạng sóng minh họa"></canvas>
+              <div class="scope-values"><span id="sample-in"></span><span id="sample-out"></span></div>
+            </div>
+            <div class="simulation-footer">
+              <div class="progress-info"><span id="progress-text">Bước 0/0</span><progress id="progress" value="0" max="1" aria-label="Tiến độ mô phỏng"></progress></div>
+              <button type="button" id="step" class="button button-light">Từng bước <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="page-footer">Mô hình cấp khối dùng mẫu tổng hợp. FS là mức toàn thang chuẩn hóa.</footer>
+    </div>
+    <noscript>Hãy bật JavaScript để xem sơ đồ và chạy mô phỏng.</noscript>
+  </main>
+</body>
+</html>
